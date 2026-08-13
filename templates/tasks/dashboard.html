@@ -1,0 +1,122 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+  <section class="dashboard-grid">
+    <div class="dashboard-top">
+      <div class="stats">
+        <div class="stat-card" id="statTotal">
+          <div class="stat-icon">📊</div>
+          <div class="stat-info">
+            <div class="stat-number" id="totalCount">0</div>
+            <div class="stat-label">Total Tasks</div>
+          </div>
+        </div>
+        <div class="stat-card" id="statCompleted">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <div class="stat-number" id="completedCount">0</div>
+            <div class="stat-label">Completed</div>
+          </div>
+        </div>
+        <div class="stat-card" id="statPending">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-info">
+            <div class="stat-number" id="pendingCount">0</div>
+            <div class="stat-label">Pending</div>
+          </div>
+        </div>
+        <div class="stat-card" id="statHigh">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-info">
+            <div class="stat-number" id="highCount">0</div>
+            <div class="stat-label">High Priority</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-panel">
+        <div class="progress-header">
+          <h3>Progress</h3>
+          <div class="progress-sub" id="progressSummary">—</div>
+        </div>
+        <div class="progress-bar" aria-hidden="true">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-main">
+      <div class="controls">
+        <div class="filters" role="tablist">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="pending">Pending</button>
+          <button class="filter-btn" data-filter="completed">Completed</button>
+          <button class="filter-btn" data-filter="high">High Priority</button>
+        </div>
+        <div class="actions">
+          <button id="addTaskBtn" class="primary">+ Add Task</button>
+        </div>
+      </div>
+
+      <div id="tasksContainer" class="tasks-list">
+        {% for task in tasks %}
+          <article class="task-card" data-id="{{ task.pk }}" data-status="{{ task.status }}" data-priority="{{ task.priority }}" data-title="{{ task.title|escape }}" data-desc="{{ task.description|default:''|escape }}" data-due="{{ task.due_date }}" data-created="{{ task.created_at }}">
+            <div class="task-left">
+              <form method="post" action="{% url 'tasks:task_toggle' task.pk %}" class="inline-form toggle-form">
+                {% csrf_token %}
+                <button class="status-checkbox" aria-label="Toggle status">{% if task.status == 'completed' %}✔{% else %}◻{% endif %}</button>
+              </form>
+            </div>
+            <div class="task-body">
+              <h4 class="task-title">{{ task.title }}</h4>
+              <p class="task-desc">{{ task.description }}</p>
+              <div class="task-meta">
+                <span class="badge priority {{ task.priority }}">{{ task.get_priority_display }}</span>
+                <span class="badge status {{ task.status }}">{{ task.get_status_display }}</span>
+                <span class="meta-date">Due: {{ task.due_date|default:'—' }}</span>
+              </div>
+            </div>
+            <div class="task-right">
+              <a href="{% url 'tasks:task_update' task.pk %}" class="btn btn-edit" data-edit-url="{% url 'tasks:task_update' task.pk %}">Edit</a>
+              <form method="post" action="{% url 'tasks:task_delete' task.pk %}" class="inline-form delete-form">
+                {% csrf_token %}
+                <button class="btn btn-delete" aria-label="Delete">Delete</button>
+              </form>
+            </div>
+          </article>
+        {% empty %}
+          <div class="empty-state">
+            <div class="empty-illustration">✨</div>
+            <h3>No tasks yet</h3>
+            <p>You're all caught up — create your first task to get started.</p>
+            <button id="emptyAdd" class="primary">Add Task</button>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Hidden add task modal (contains the existing form) -->
+  <div id="addTaskModal" class="modal" aria-hidden="true">
+    <div class="modal-panel">
+      <header>
+        <h3>Add Task</h3>
+        <button class="modal-close" aria-label="Close">✕</button>
+      </header>
+      <div class="modal-body">
+        <form id="addTaskForm" method="post" action="{% url 'tasks:task_create' %}">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <div class="modal-actions">
+            <button type="submit" class="primary">Create Task</button>
+            <button type="button" class="secondary modal-close">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit modal will be populated dynamically -->
+  <div id="editTaskModal" class="modal" aria-hidden="true"></div>
+
+{% endblock %}

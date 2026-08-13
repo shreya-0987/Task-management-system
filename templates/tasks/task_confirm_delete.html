@@ -1,0 +1,21 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+  <div class="page-width">
+    <div class="form-card modern">
+      <header>
+        <h3>Delete Task</h3>
+      </header>
+      <div class="modal-body">
+        <p>Are you sure you want to permanently delete "<strong>{{ task.title }}</strong>"?</p>
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-actions">
+            <button type="submit" class="danger">Yes, delete</button>
+            <a href="{% url 'tasks:dashboard' %}" class="secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

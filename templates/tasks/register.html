@@ -1,0 +1,22 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+  <div class="auth-page">
+    <div class="auth-card modern">
+      <div class="auth-header">
+        <h2>Create an account</h2>
+        <p>Start organizing your work with TaskFlow</p>
+      </div>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-fields">
+          {{ form.as_p }}
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary">Create account</button>
+        </div>
+      </form>
+      <p class="muted">Already have an account? <a href="{% url 'tasks:login' %}">Sign in</a></p>
+    </div>
+  </div>
+{% endblock %}

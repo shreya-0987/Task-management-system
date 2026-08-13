@@ -1,0 +1,22 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+  <div class="page-width">
+    <div class="form-card modern">
+      <header>
+        <h3>Edit Task</h3>
+        <p class="muted">Update task details and save.</p>
+      </header>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-fields">
+          {{ form.as_p }}
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary">Save changes</button>
+          <a href="{% url 'tasks:dashboard' %}" class="secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}
